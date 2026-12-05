@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HUFS 3D 캠퍼스 길잡이 (시제품)</title>
+<style>
+  :root { --ink: #1f2937; --muted: #6b7280; --card: rgba(255, 255, 255, .95); --accent: #1d4ed8; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #cfe6f7; color: var(--ink);
+    font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; }
+  #app { position: fixed; inset: 0; }
+  .bar { position: fixed; top: 12px; left: 12px; right: 12px; display: flex; gap: 8px; flex-wrap: wrap; z-index: 2; pointer-events: none; }
+  .bar > * { pointer-events: auto; }
+  .title { background: var(--card); border-radius: 12px; padding: 7px 12px; font-weight: 700; box-shadow: 0 2px 8px rgba(0, 0, 0, .12); }
+  .title small { display: block; font-weight: 400; font-size: 12px; color: var(--muted); }
+  #search { flex: 1; min-width: 160px; max-width: 340px; border: 0; border-radius: 12px; padding: 10px 12px; font: inherit; font-size: 15px; box-shadow: 0 2px 8px rgba(0, 0, 0, .12); }
+  button { border: 0; border-radius: 12px; padding: 10px 12px; font: inherit; font-size: 14px; background: var(--accent); color: #fff; cursor: pointer; box-shadow: 0 2px 8px rgba(0, 0, 0, .12); }
+  #panel { position: fixed; right: 12px; top: 76px; width: 330px; max-height: calc(100% - 110px); overflow: auto; z-index: 2; display: none;
+    background: var(--card); border-radius: 14px; padding: 14px 16px; box-shadow: 0 4px 16px rgba(0, 0, 0, .18); }
+  #panel h2 { margin: 0; font-size: 20px; }
+  #panel h3 { margin: 14px 0 6px; font-size: 14px; color: var(--muted); }
+  #panel .close { float: right; padding: 6px 10px; background: #e5e7eb; color: var(--ink); box-shadow: none; }
+  .en, .meta, .sub, .foot { font-size: 12px; color: var(--muted); }
+  .meta { margin-top: 6px; color: var(--ink); }
+  .est { background: #fef3c7; color: #92400e; border-radius: 6px; padding: 1px 6px; }
+  .note, .hint { margin-top: 8px; font-size: 13px; background: #eff6ff; border-radius: 8px; padding: 6px 8px; }
+  .hint { background: #dbeafe; font-weight: 700; }
+  .rest { padding: 8px 0; border-top: 1px solid #e5e7eb; }
+  .rest b { margin-right: 6px; }
+  .rest.link { cursor: pointer; }
+  .st { font-size: 12px; font-weight: 700; border-radius: 6px; padding: 1px 6px; white-space: nowrap; }
+  .st.on { background: #dcfce7; color: #166534; }
+  .st.off { background: #f3f4f6; color: #4b5563; }
+  .st.unk { background: #fef3c7; color: #92400e; }
+  .foot { margin-top: 12px; }
+  .label { font-size: 12px; font-weight: 700; background: rgba(255, 255, 255, .88); padding: 2px 6px; border-radius: 6px; white-space: nowrap; }
+  .floor-label { font-size: 12px; background: rgba(255, 255, 255, .9); border: 1px solid #d1d5db; padding: 1px 6px; border-radius: 6px; white-space: nowrap; }
+  .floor-label.has { background: #fff7ed; border-color: #fb923c; font-weight: 700; }
+  .floor-label.hit { background: #dbeafe; border-color: #3b82f6; font-weight: 700; }
+  .credit { position: fixed; left: 8px; bottom: 6px; z-index: 2; font-size: 11px; background: rgba(255, 255, 255, .75); padding: 2px 6px; border-radius: 6px; }
+  #toast { position: fixed; left: 50%; bottom: 40px; transform: translateX(-50%); z-index: 3; display: none;
+    background: rgba(17, 24, 39, .9); color: #fff; padding: 8px 14px; border-radius: 10px; font-size: 14px; }
+  @media (max-width: 640px) {
+    #panel { left: 8px; right: 8px; top: auto; bottom: 28px; width: auto; max-height: 45%; }
+  }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div id="app"></div>
+<div class="bar">
+  <div class="title">HUFS 3D 캠퍼스 길잡이<small>글로벌캠퍼스 · 시제품</small></div>
+  <input id="search" placeholder="건물, 식당, 강의실 번호 (예: 4207)" enterkeyhint="search">
+  <button id="openNow">지금 문 연 식당</button>
+</div>
+<div id="panel"></div>
+<div id="toast"></div>
+<div class="credit">건물 외곽선 © OpenStreetMap contributors (ODbL) · 층수: 국토교통부 건축물대장 · * 표시는 층수 추정</div>
+
+<script src="footprints.js"></script>
+<script src="campus-data.js"></script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
+
+const FLOOR_H = 3.6; // m per floor
+const { buildings, restaurants } = window.CAMPUS;
+const params = new URLSearchParams(location.search);
+
+// ---- time (?time=12:00&day=3 overrides "now" for demos) ----
+function now() {
+  const d = new Date();
+  if (params.get('day')) d.setDate(d.getDate() + ((+params.get('day') - d.getDay() + 7) % 7));
+  if (params.get('time')) { const [h, m] = params.get('time').split(':').map(Number); d.setHours(h, m, 0, 0); }
+  return d;
+}
+const toMin = (s) => { const [h, m] = s.split(':').map(Number); return h * 60 + m; };
+function hoursOn(r, d) {
+  const day = d.getDay();
+  if (day === 0 || day === 6) return r.hours.weekend;
+  return day === 5 && r.hours.friday ? r.hours.friday : r.hours.weekday;
+}
+function status(r, d) {
+  const hrs = hoursOn(r, d);
+  if (hrs == null) return { open: null, text: '오늘 운영 정보 미확인' };
+  if (!hrs.length) return { open: false, text: '오늘 운영 안 함' };
+  const t = d.getHours() * 60 + d.getMinutes();
+  const cur = hrs.find(([a, b]) => t >= toMin(a) && t < toMin(b));
+  if (cur) return { open: true, text: `영업 중 · ${cur[1]}까지` };
+  const next = hrs.find(([a]) => t < toMin(a));
+  return { open: false, text: next ? `영업 전 · ${next[0]}부터` : '오늘 영업 끝' };
+}
+const span = (hrs) => (hrs == null ? '미확인' : hrs.length ? hrs.map(([a, b]) => `${a}–${b}`).join(', ') : '없음');
+const DAYS = '일월화수목금토';
+
+// ---- projection: lon/lat -> local meters (x east, y north) ----
+const feats = window.FOOTPRINTS.features.filter((f) => f.geometry.type === 'Polygon');
+let lon0 = 0, lat0 = 0, n = 0;
+for (const f of feats) for (const [lon, lat] of f.geometry.coordinates[0]) { lon0 += lon; lat0 += lat; n++; }
+lon0 /= n; lat0 /= n;
+const kx = 111320 * Math.cos((lat0 * Math.PI) / 180), ky = 110540;
+const ringOf = (f) => f.geometry.coordinates[0].slice(0, -1).map(([lon, lat]) => new THREE.Vector2((lon - lon0) * kx, (lat - lat0) * ky));
+const centroid = (pts) => pts.reduce((c, p) => c.add(p), new THREE.Vector2()).divideScalar(pts.length);
+function prism(pts, depth) {
+  const g = new THREE.ExtrudeGeometry(new THREE.Shape(pts), { depth, bevelEnabled: false });
+  g.rotateX(-Math.PI / 2); // shape (x, north) -> world (x, up, -north)
+  return g;
+}
+function withEdges(mesh, opacity = 0.45) {
+  mesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(mesh.geometry, 20), new THREE.LineBasicMaterial({ color: 0x374151, transparent: true, opacity })));
+  return mesh;
+}
+function label(text, cls) {
+  const el = document.createElement('div');
+  el.className = cls;
+  el.textContent = text;
+  return new CSS2DObject(el);
+}
+
+// ---- scene ----
+const app = document.getElementById('app');
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+app.appendChild(renderer.domElement);
+const labelRenderer = new CSS2DRenderer();
+labelRenderer.setSize(innerWidth, innerHeight);
+labelRenderer.domElement.style.cssText = 'position:absolute;top:0;left:0;pointer-events:none';
+app.appendChild(labelRenderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xcfe6f7);
+scene.fog = new THREE.Fog(0xcfe6f7, 900, 2600);
+const camera = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, 1, 5000);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.maxPolarAngle = 1.35;
+controls.minDistance = 30;
+controls.maxDistance = 1800;
+
+scene.add(new THREE.HemisphereLight(0xffffff, 0x8fae7a, 1.4));
+const sun = new THREE.DirectionalLight(0xffffff, 2.4);
+sun.position.set(-350, 600, 250);
+sun.castShadow = true;
+sun.shadow.mapSize.set(4096, 4096);
+sun.shadow.bias = -0.0004;
+sun.shadow.normalBias = 0.6;
+Object.assign(sun.shadow.camera, { left: -800, right: 800, top: 800, bottom: -800, far: 2500 });
+scene.add(sun);
+const ground = new THREE.Mesh(new THREE.CircleGeometry(2200, 64), new THREE.MeshStandardMaterial({ color: 0xa9cf8f, roughness: 1 }));
+ground.rotation.x = -Math.PI / 2;
+ground.receiveShadow = true;
+scene.add(ground);
+
+// ---- buildings ----
+const PALETTE = [0xf4d6a0, 0xf2b8a2, 0xb9d3f0, 0xc9e4b4, 0xe8c8ef, 0xf6e3a1, 0xbfe3e0];
+const byOsm = new Map();
+buildings.forEach((b) => b.osm.forEach((id) => byOsm.set(id, b)));
+const groups = new Map(); // building id -> { b, meshes, pts, h, center, label }
+const pickables = [];
+const box = new THREE.Box2();
+for (const f of feats) {
+  const pts = ringOf(f);
+  const b = byOsm.get(f.properties.osm_id);
+  const h = (b ? b.floors : 3) * FLOOR_H;
+  const color = b ? PALETTE[buildings.indexOf(b) % PALETTE.length] : 0xe5e7eb;
+  const mesh = withEdges(new THREE.Mesh(prism(pts, h), new THREE.MeshStandardMaterial({ color, roughness: 0.85, flatShading: true, transparent: true })));
+  mesh.castShadow = mesh.receiveShadow = true;
+  scene.add(mesh);
+  if (!b) continue;
+  pts.forEach((p) => box.expandByPoint(p));
+  mesh.userData.bid = b.id;
+  pickables.push(mesh);
+  if (!groups.has(b.id)) groups.set(b.id, { b, meshes: [], pts, h });
+  groups.get(b.id).meshes.push(mesh);
+}
+for (const g of groups.values()) {
+  const c = centroid(g.pts);
+  g.center = new THREE.Vector3(c.x, 0, -c.y);
+  g.label = label(g.b.name + (g.b.estimated ? '*' : ''), 'label');
+  g.label.position.set(c.x, g.h + 4, -c.y);
+  scene.add(g.label);
+}
+const restByB = new Map();
+restaurants.forEach((r) => (restByB.get(r.building) || restByB.set(r.building, []).get(r.building)).push(r));
+
+// initial view: whole campus
+const mid = box.getCenter(new THREE.Vector2());
+const size = box.getSize(new THREE.Vector2());
+const home = { target: new THREE.Vector3(mid.x, 0, -mid.y), pos: new THREE.Vector3(mid.x, size.x * 0.42, -mid.y + size.x * 0.5) };
+const still = params.has('still'); // skip animations (for screenshots)
+camera.position.copy(home.pos);
+controls.target.copy(home.target);
+
+// ---- selection: explode the building into floors ----
+const panel = document.getElementById('panel');
+let selected = null, exploded = null, fly = null;
+
+function flyTo(target, pos) {
+  fly = { t: still ? 1 : 0, t0: controls.target.clone(), t1: target, p0: camera.position.clone(), p1: pos };
+}
+function setFocus(g) {
+  for (const m of pickables) m.material.opacity = !g || g.meshes.includes(m) ? 1 : 0.35;
+}
+function clearSelection() {
+  if (exploded) { scene.remove(exploded.group); exploded.group.traverse((o) => o.geometry?.dispose()); exploded = null; }
+  if (selected) { selected.meshes[0].visible = true; selected.label.visible = true; selected = null; }
+  setFocus(null);
+  panel.style.display = 'none';
+}
+function select(id, hit) {
+  clearSelection();
+  const g = groups.get(id);
+  if (!g) return;
+  selected = g;
+  setFocus(g);
+  g.meshes[0].visible = false;
+  g.label.visible = false;
+  const rs = restByB.get(id) || [];
+  const bsm = g.b.basement || 0;
+  const maxX = Math.max(...g.pts.map((p) => p.x));
+  const group = new THREE.Group();
+  for (let i = 0; i < bsm + g.b.floors; i++) {
+    const floorNo = i < bsm ? -(bsm - i) : i - bsm + 1;
+    const here = rs.filter((r) => r.floor === floorNo);
+    const isHit = hit && hit.floor === floorNo;
+    const color = isHit ? 0x60a5fa : here.length ? 0xfb923c : 0xf8fafc;
+    const slab = withEdges(new THREE.Mesh(prism(g.pts, FLOOR_H * 0.8), new THREE.MeshStandardMaterial({ color, roughness: 0.7, transparent: true, opacity: here.length || isHit ? 1 : 0.8 })), 0.6);
+    slab.castShadow = true;
+    slab.userData.i = i;
+    const name = floorNo < 0 ? `B${-floorNo}` : `${floorNo}층`;
+    const text = name + (here.length ? ' · ' + here.map((r) => r.name).join(', ') : '') + (isHit ? ` ← ${hit.room}` : '');
+    const tag = label(text, 'floor-label' + (isHit ? ' hit' : here.length ? ' has' : ''));
+    tag.position.set(maxX + 3, FLOOR_H * 0.4, g.center.z);
+    slab.add(tag);
+    group.add(slab);
+  }
+  scene.add(group);
+  exploded = { group, t: still ? 1 : 0 };
+  const c2 = new THREE.Vector2(g.center.x, -g.center.z);
+  const radius = Math.max(...g.pts.map((p) => p.distanceTo(c2)));
+  const stackH = (bsm + g.b.floors) * FLOOR_H * 2.9;
+  const reach = Math.max(70, radius * 2.4, stackH * 1.6);
+  const shift = new THREE.Vector3(0.95, 0, -0.55).normalize().multiplyScalar(reach * 0.18); // keep clear of the side panel
+  const target = g.center.clone().setY(stackH * 0.45).add(shift);
+  flyTo(target, target.clone().add(new THREE.Vector3(reach * 0.55, reach * 0.45, reach * 0.95)));
+  showBuilding(g, hit);
+}
+
+function showBuilding(g, hit) {
+  const d = now();
+  const rs = restByB.get(g.b.id) || [];
+  panel.innerHTML = `<button class="close">닫기</button>
+    <h2>${g.b.name}</h2><div class="en">${g.b.en}</div>
+    <div class="meta">${g.b.no != null ? `건물번호 ${g.b.no} · ` : ''}지상 ${g.b.floors}층${g.b.basement ? ` · 지하 ${g.b.basement}층` : ''}
+      ${g.b.estimated ? '<span class="est">층수 추정</span>' : ''}</div>
+    ${g.b.note ? `<div class="note">${g.b.note}</div>` : ''}
+    ${hit ? `<div class="hint">${hit.text}</div>` : ''}
+    <h3>식당 · ${DAYS[d.getDay()]}요일 ${d.toTimeString().slice(0, 5)} 기준</h3>
+    ${rs.length ? rs.map((r) => restRow(r, d)).join('') : '<div class="sub">조사된 식당이 없습니다.</div>'}
+    <div class="foot">학기 중 운영시간 기준(2026년 2학기 생활협동조합 공지). 방학과 공휴일에는 다를 수 있습니다.</div>`;
+  panel.style.display = 'block';
+  panel.querySelector('.close').onclick = clearSelection;
+}
+function restRow(r, d, withBuilding = false) {
+  const s = status(r, d);
+  const where = withBuilding ? `${groups.get(r.building).b.name} ` : '';
+  return `<div class="rest${withBuilding ? ' link' : ''}" data-b="${r.building}"><b>${where}${r.floor}층 ${r.name}</b>
+    <span class="st ${s.open ? 'on' : s.open === false ? 'off' : 'unk'}">${s.text}</span>
+    <div class="sub">평일 ${span(r.hours.weekday)} · 주말 ${span(r.hours.weekend)}${r.note ? ' · ' + r.note : ''}</div></div>`;
+}
+
+// ---- "지금 문 연 식당" ----
+function showOpenNow() {
+  clearSelection();
+  const d = now();
+  const open = restaurants.filter((r) => status(r, d).open);
+  const ids = new Set(open.map((r) => r.building));
+  for (const m of pickables) m.material.opacity = ids.has(m.userData.bid) ? 1 : 0.35;
+  panel.innerHTML = `<button class="close">닫기</button><h2>지금 문 연 식당 ${open.length}곳</h2>
+    <div class="sub">${DAYS[d.getDay()]}요일 ${d.toTimeString().slice(0, 5)} 기준 · 누르면 건물로 이동</div>
+    ${open.length ? open.map((r) => restRow(r, d, true)).join('') : '<div class="sub" style="margin-top:8px">지금 영업 중인 식당이 없습니다.</div>'}`;
+  panel.style.display = 'block';
+  panel.querySelector('.close').onclick = clearSelection;
+  panel.querySelectorAll('.rest.link').forEach((el) => (el.onclick = () => select(el.dataset.b)));
+  flyTo(home.target.clone(), home.pos.clone());
+}
+
+// ---- search: room number (e.g. 4207, 6B01, 2214-1), building or restaurant name ----
+const toast = document.getElementById('toast');
+function say(msg) { toast.textContent = msg; toast.style.display = 'block'; clearTimeout(say.t); say.t = setTimeout(() => (toast.style.display = 'none'), 2500); }
+function search(q) {
+  q = q.trim();
+  if (!q) return;
+  const m = q.match(/^([0-7])(B|\d)(\d{2})(-\d)?호?$/i);
+  if (m) {
+    const b = buildings.find((x) => x.no === +m[1]);
+    const floor = m[2].toUpperCase() === 'B' ? -1 : +m[2];
+    if (!b) return say('건물번호를 찾지 못했어요.');
+    if (floor > b.floors || floor === 0) return say(`${b.name}에는 ${floor}층 정보가 없어요.`);
+    const room = q.replace(/호$/, '') + '호';
+    const fl = floor < 0 ? '지하 1층' : `${floor}층`;
+    return select(b.id, { floor, room, text: `${room} → ${b.name} ${fl} ${+m[3]}호${m[4] || ''}` });
+  }
+  const b = buildings.find((x) => x.name.includes(q) || q.includes(x.name));
+  if (b) return select(b.id);
+  const r = restaurants.find((x) => x.name.includes(q) || q.includes(x.name.replace(' 식당', '')));
+  if (r) return select(r.building, { floor: r.floor, room: r.name, text: `${r.name} → ${groups.get(r.building).b.name} ${r.floor}층` });
+  say('찾지 못했어요. 건물 이름, 식당 이름, 강의실 번호로 찾아 보세요.');
+}
+const input = document.getElementById('search');
+input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { search(input.value); input.blur(); } });
+document.getElementById('openNow').onclick = showOpenNow;
+
+// ---- picking ----
+const ray = new THREE.Raycaster();
+const ptr = new THREE.Vector2();
+let downAt = null;
+function pick(e) {
+  ptr.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
+  ray.setFromCamera(ptr, camera);
+  return ray.intersectObjects(pickables.filter((m) => m.visible), false)[0];
+}
+renderer.domElement.addEventListener('pointerdown', (e) => (downAt = [e.clientX, e.clientY]));
+renderer.domElement.addEventListener('pointerup', (e) => {
+  if (!downAt || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 5) return;
+  const hit = pick(e);
+  if (hit) select(hit.object.userData.bid);
+  else if (!exploded) clearSelection();
+});
+renderer.domElement.addEventListener('pointermove', (e) => {
+  if (e.buttons) return;
+  renderer.domElement.style.cursor = pick(e) ? 'pointer' : '';
+});
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+  labelRenderer.setSize(innerWidth, innerHeight);
+});
+
+// ---- loop ----
+const clock = new THREE.Clock();
+const ease = (t) => 1 - Math.pow(1 - t, 3);
+renderer.setAnimationLoop(() => {
+  const dt = Math.min(clock.getDelta(), 0.05);
+  if (fly) {
+    fly.t = Math.min(1, fly.t + dt / 0.9);
+    if (still) fly.t = 1;
+    camera.position.lerpVectors(fly.p0, fly.p1, ease(fly.t));
+    controls.target.lerpVectors(fly.t0, fly.t1, ease(fly.t));
+    if (fly.t === 1) fly = null;
+  }
+  if (exploded) {
+    exploded.t = Math.min(1, exploded.t + dt / 0.7);
+    const spread = 1 + 1.9 * ease(exploded.t);
+    exploded.group.children.forEach((s) => (s.position.y = s.userData.i * FLOOR_H * spread));
+  }
+  controls.update();
+  renderer.render(scene, camera);
+  labelRenderer.render(scene, camera);
+});
+
+// ?select=husaeng or ?q=4207 opens a view directly (handy for screenshots)
+if (params.get('select')) select(params.get('select'));
+else if (params.get('q')) search(params.get('q'));
+else if (params.has('open')) showOpenNow();
+</script>
+</body>
+</html>

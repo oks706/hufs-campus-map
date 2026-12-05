@@ -1,0 +1,6 @@
+# The OSM snapshot is the offline build input. Other work files are reproducible.
+work/*
+!work/osm.json
+shots/landmarks/
+paint/
+

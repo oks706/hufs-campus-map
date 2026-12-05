@@ -1,0 +1,29 @@
+<!--
+Pocket City by April Zhu(수정본 포함)
+https://polyformproject.org/licenses/noncommercial/1.0.0/
+{{NOTICE}}
+© OpenStreetMap contributors, ODbL 1.0, https://www.openstreetmap.org/copyright
+층별 용도 출처: 국토교통부 건축물대장 정보 서비스(공공데이터포털)
+-->
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#173e34"><title>한국외대 글로벌캠퍼스 지도 · 비공식</title><style>{{CSS}}</style></head><body>
+<header><div class="brand"><svg viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="10" fill="#244e40"/><g fill="none" stroke="#f4e8be" stroke-width="1.8" stroke-linejoin="round"><path d="m7 23 9-5 10 4 11-6v12l-11 6-10-4-9 5zM16 18v12m10-8v12"/><path d="M16 12c0-7 12-7 12 0 0 4-6 10-6 10s-6-6-6-10z" fill="#244e40"/><circle cx="22" cy="12" r="2"/></g></svg><div><small>한국외국어대학교</small><strong>캠퍼스 지도 <span class="unofficial">비공식</span></strong></div></div>
+<div class="head-actions"><label class="season-label"><span aria-hidden="true">✳</span><select id="season" aria-label="계절과 행사"></select></label><button id="notesBtn" class="text-btn">지도 노트</button></div></header>
+<main><section id="stage" aria-label="캠퍼스 지도"><canvas id="fig" tabindex="0" aria-label="캠퍼스 입체 지도. 방향키로 회전하고 더하기와 빼기로 확대하거나 축소합니다."></canvas><canvas id="overlay" aria-hidden="true"></canvas>
+<div class="map-title"><small>경기도 용인시 · 모현읍</small><h1>글로벌캠퍼스</h1><div class="map-key"><i></i> 식당이 있는 건물</div></div>
+<div id="loading" role="status">지도를 펼치는 중…</div>
+<div class="map-tools"><button id="home" title="캠퍼스 건물 모아 보기" aria-label="캠퍼스 건물 모아 보기">⌂</button><button id="zoomIn" aria-label="지도 확대">＋</button><button id="zoomOut" aria-label="지도 축소">−</button><button id="bird" title="위에서 보기" aria-label="위에서 보기" aria-pressed="false">▱</button></div>
+<div class="north" aria-label="북쪽"><span>N</span><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15"/><g id="needle"><path d="m16 5 4 14-4-3z" fill="#ae5a3f"/><path d="m16 5-4 14 4-3z" fill="#d18761"/><path d="m16 27-4-12 4 2 4-2z" fill="#9baba0"/></g></svg></div>
+<div class="map-foot"><span id="interactionHint">왼쪽 드래그 회전 · 휠 드래그 이동 · 스크롤 확대</span><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors · ODbL 1.0</a></div></section>
+<aside><button id="sheetToggle" class="sheet-grip" aria-label="안내 패널 확대" aria-expanded="false"></button><div class="finder"><div class="eyeline"><span class="line"></span> 캠퍼스 안내</div><h2>어디로 갈까요?</h2><form id="searchForm" role="search"><button aria-label="검색" title="검색"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg></button><input id="query" type="search" aria-label="강의실 번호, 건물 또는 식당 이름" placeholder="강의실 번호, 건물 또는 식당 이름" autocomplete="off"></form>
+<div class="filters"><button id="allBtn" aria-pressed="true">전체 건물</button><button id="openBtn" aria-pressed="false"><i></i>지금 영업 중</button></div></div>
+<section id="panel" aria-label="건물 및 층별 정보"></section></aside></main>
+<dialog id="notes"><div class="dialog-head"><h2>지도 노트</h2><button id="closeNotes" aria-label="지도 노트 닫기">닫기</button></div><p id="projectNotice" class="project-notice">이 지도는 재학생 개인이 만든 비공식·비영리 프로젝트입니다. 한국외국어대학교와 제휴·후원·승인 관계가 없으며, 내용이 틀리거나 바뀔 수 있으니 공식 정보는 <a href="https://www.hufs.ac.kr/" target="_blank" rel="noopener">학교 누리집</a>에서 확인하세요.</p>
+<h3>지도와 그림의 이용 조건</h3>
+<p><a href="https://april-zhu.com/pocketcity">Pocket City by April Zhu</a>(수정본 포함)<br>PolyForm Noncommercial 1.0.0<br><a href="https://polyformproject.org/licenses/noncommercial/1.0.0/">https://polyformproject.org/licenses/noncommercial/1.0.0/</a></p>
+<p class="required-notice">{{NOTICE}}</p>
+<p>지도 데이터 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> · ODbL 1.0</p>
+<p>층별 용도는 <a href="https://www.data.go.kr/data/15134735/openapi.do">국토교통부 건축물대장 정보 서비스(공공데이터포털)</a>, 식당 안내는 프로젝트의 2026년 2학기 조사 기준입니다.</p><div id="fields"></div></dialog>
+{{ENGINE}}
+<script id="campusData" type="application/json">{{CAMPUS}}</script><script id="styleData" type="application/json">{{STYLE}}</script>
+<script>{{MAP}}</script><script>{{UI}}</script></body></html>

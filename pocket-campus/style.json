@@ -1,0 +1,222 @@
+{
+  "name": "글로벌캠퍼스",
+  "timezone": "Asia/Seoul",
+  "level": 3.6,
+  "styles": {
+    "default": {
+      "facade": "civic",
+      "floor": 3.6,
+      "levels": 3,
+      "wall": [
+        "#e0c4a1",
+        "#e4d3b4",
+        "#d5b59f"
+      ],
+      "roof": "flat",
+      "flatRoof": [
+        "#a7b6ab",
+        "#bfbcab"
+      ],
+      "roofColour": "#b3b6a5",
+      "shop": "none",
+      "rooftop": false,
+      "bay": 3.8
+    },
+    "rules": [
+      {
+        "if": {
+          "type": "residential"
+        },
+        "set": {
+          "facade": "apartment",
+          "wall": "#ead6b9",
+          "flatRoof": "#baa99c"
+        }
+      },
+      {
+        "if": {
+          "name": "도서관"
+        },
+        "set": {
+          "facade": "brick",
+          "wall": "#b88774",
+          "flatRoof": "#c4b6a3"
+        }
+      }
+    ]
+  },
+  "palette": {
+    "ground": "#e1d9bb",
+    "road": "#b7afa5",
+    "pavement": "#eddcbd",
+    "walk": "#eddbbe",
+    "grass": "#9cba79",
+    "water": "#70aaa6",
+    "slab": "#bda888",
+    "kerb": "#baa57c"
+  },
+  "paving": {
+    "style": "tiles",
+    "size": 0.72,
+    "colour": "#c6baa7"
+  },
+  "lamp": {
+    "auto": false
+  },
+  "trees": {
+    "default": {
+      "style": 3,
+      "height": 13,
+      "vary": 0.4,
+      "colours": [
+        "#71974d",
+        "#8dab62"
+      ],
+      "autumn": "#d98d46",
+      "spring": "#b6ce82",
+      "mix": [
+        {"share": 4, "autumn": "#d98d46"},
+        {"share": 2, "autumn": "#bc6c48"},
+        {"share": 2, "style": 5, "evergreen": true, "colours": ["#608358"]}
+      ]
+    }
+  },
+  "people": {
+    "clothes": [
+      "#43645c",
+      "#bb654b",
+      "#f4e3b9"
+    ]
+  },
+  "vehicles": {
+    "plate": "#eeede8",
+    "kinds": [
+      "small",
+      "hatch"
+    ]
+  },
+  "months": [
+    "winter",
+    "winter",
+    "spring",
+    "spring",
+    "spring",
+    "summer",
+    "summer",
+    "summer",
+    "autumn",
+    "autumn",
+    "autumn",
+    "winter"
+  ],
+  "seasons": [
+    {
+      "id": "spring",
+      "label": "봄",
+      "leaves": "spring",
+      "grass": "#b1c98a",
+      "note": {
+        "text": "봄에는 이동성 고기압의 영향으로 맑고 건조한 날이 많습니다.",
+        "source": "기상청",
+        "url": "https://www.weather.go.kr/w/climate/statistics/korea.do"
+      }
+    },
+    {
+      "id": "summer",
+      "label": "여름",
+      "leaves": "summer",
+      "grass": "#87b078",
+      "wet": true,
+      "umbrellas": true,
+      "wx": "drizzle",
+      "note": {
+        "text": "우리나라 강수량의 절반 이상이 여름에 집중됩니다.",
+        "source": "기상청",
+        "url": "https://www.weather.go.kr/w/climate/statistics/korea.do"
+      }
+    },
+    {
+      "id": "autumn",
+      "label": "가을",
+      "leaves": "autumn",
+      "grass": "#bdba79",
+      "note": {
+        "text": "가을에는 이동성 고기압의 영향으로 맑고 건조합니다.",
+        "source": "기상청",
+        "url": "https://www.weather.go.kr/w/climate/statistics/korea.do"
+      }
+    },
+    {
+      "id": "winter",
+      "label": "겨울",
+      "leaves": "bare",
+      "grass": "#cfc29e",
+      "coats": true,
+      "note": {
+        "text": "겨울에는 대륙성 고기압의 영향으로 춥고 건조합니다.",
+        "source": "기상청",
+        "url": "https://www.weather.go.kr/w/climate/statistics/korea.do"
+      }
+    }
+  ],
+  "occasions": [
+    {
+      "id": "graduation",
+      "label": "전기 학위수여식",
+      "grass": "#cfc29e",
+      "leaves": "bare",
+      "coats": true,
+      "crowd": 1.3,
+      "note": {
+        "text": "2026년 2월 글로벌캠퍼스 학부 학위수여식은 백년관 1층 컨퍼런스홀에서 열렸습니다.",
+        "source": "외대학보 제1112호",
+        "url": "https://e-book.hufs.ac.kr/src/viewer/download.php?host=main&no=1&site=20260305_143038#page=1"
+      }
+    }
+  ],
+  "notes": [
+    {
+      "title": "도로와 주차장",
+      "text": "길과 주차 통로는 OSM 중심선을 따릅니다. 흙길과 콘크리트 등은 등록된 노면을 반영했습니다. 도로 폭, 보도·연석, 주차장 면적, 주차칸 수와 배치, 주차 차량은 일러스트입니다. P는 주차장 위치, P↓는 지하 주차장 위치를 뜻합니다.",
+      "links": [{"label": "OpenStreetMap 기여자 · ODbL", "url": "https://www.openstreetmap.org/copyright"}]
+    },
+    {
+      "title": "전기 학위수여식",
+      "text": "해마다 2월에 열리는 학사 행사입니다. 지도에 표시한 장소는 2026년 학부 행사 기준이며 겨울 나무와 보행자는 일러스트입니다.",
+      "links": [
+        {"label": "2026학년도 학사일정", "url": "https://e-book.hufs.ac.kr/src/viewer/download.php?host=main&no=1&site=studentlifeguide2026#page=4"},
+        {"label": "한국외대 백년관 시설 안내", "url": "https://flex.hufs.ac.kr/ois/12357/subview.do"}
+      ]
+    },
+    {
+      "title": "백년관",
+      "text": "설계자가 설명한 서측 열주와 낮은 강의동, 높은 연구동을 표현했습니다.",
+      "links": [
+        {
+          "label": "aoa architects",
+          "url": "https://www.aoaarchitects.com/campuscolonnadehufs"
+        }
+      ]
+    },
+    {
+      "title": "어문학관",
+      "text": "연구동과 강의동 사이의 푸른 커튼월을 표현했습니다.",
+      "links": [
+        {
+          "label": "월간 WINDOOR 현장 취재",
+          "url": "https://www.windoor.co.kr/news/articleView.html?idxno=889"
+        }
+      ]
+    },
+    {
+      "title": "인문경상관",
+      "text": "리모델링한 징크 패널과 수평 루버를 표현했습니다.",
+      "links": [
+        {
+          "label": "월간 WINDOOR 현장 취재",
+          "url": "https://www.windoor.co.kr/news/articleView.html?idxno=877"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,104 @@
+{
+  "version": 1,
+  "coordinates": "WGS84 [longitude, latitude]",
+  "rules": [
+    {
+      "colour": "purple",
+      "point": [
+        127.27281462,
+        37.3382519
+      ],
+      "action": "link",
+      "osm_id": "way/468432110",
+      "note": "어문학관 부속 구조물"
+    },
+    {
+      "colour": "purple",
+      "point": [
+        127.26541988,
+        37.337597
+      ],
+      "action": "link",
+      "osm_id": "way/468432118",
+      "note": "백년관 외곽"
+    },
+    {
+      "colour": "purple",
+      "point": [
+        127.26295504,
+        37.33481548
+      ],
+      "action": "link",
+      "osm_id": "way/468432127",
+      "note": "제2기숙사 통합 외곽"
+    },
+    {
+      "colour": "purple",
+      "point": [
+        127.26936154,
+        37.33823052
+      ],
+      "action": "roof",
+      "style": "stage",
+      "height": 5.5,
+      "note": "노천극장 무대 지붕"
+    },
+    {
+      "colour": "purple",
+      "point": [
+        127.26428183,
+        37.33814577
+      ],
+      "action": "ignore",
+      "note": "현장 확인 · H12~I12 구조물 생략"
+    },
+    {
+      "colour": "purple",
+      "point": [
+        127.26594517,
+        37.33808796
+      ],
+      "action": "ignore",
+      "note": "현장 확인 · K12 구조물 생략"
+    },
+    {
+      "colour": "purple",
+      "point": [
+        127.26674182,
+        37.3379602
+      ],
+      "action": "roof",
+      "style": "bus",
+      "height": 4,
+      "note": "버스 정류장 지붕"
+    },
+    {
+      "colour": "yellow",
+      "point": [
+        127.26722115,
+        37.33754992
+      ],
+      "action": "expect_segment",
+      "osm_id": "way/1436367116",
+      "end_nodes": [
+        13202235246,
+        13202235247
+      ],
+      "note": "공학관 서쪽 주차장 가로 연결로"
+    },
+    {
+      "colour": "yellow",
+      "point": [
+        127.26712994,
+        37.33752637
+      ],
+      "action": "expect_segment",
+      "osm_id": "way/1436367116",
+      "end_nodes": [
+        13202235246,
+        13202235247
+      ],
+      "note": "공학관 서쪽 주차장 가로 연결로"
+    }
+  ]
+}

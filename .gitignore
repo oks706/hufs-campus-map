@@ -1,0 +1,32 @@
+# 의존성·빌드 결과
+node_modules/
+dist/
+build/
+
+# API 키(네이버클라우드, CLOVA Studio 등): 절대 커밋하지 않음
+.env
+.env.*
+!.env.example
+
+# 참가 신청서: 작성하면 이름·학번·연락처가 들어가므로 커밋하지 않음
+참가 신청서*.docx
+싸인.*
+~$*
+
+# OS
+.DS_Store
+Thumbs.db
+
+# 개인정보가 든 제출 서류와 서명, 외부 참고 문서
+submission/
+docs/reference/
+
+# 파이썬 캐시
+__pycache__/
+*.pyc
+
+# 파이썬 가상환경 (tools/api_research.py용)
+.venv/
+
+# 개인 참고 그림
+pocket-campus/참고.png
