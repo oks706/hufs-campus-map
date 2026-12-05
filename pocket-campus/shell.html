@@ -6,7 +6,20 @@ https://polyformproject.org/licenses/noncommercial/1.0.0/
 층별 용도 출처: 국토교통부 건축물대장 정보 서비스(공공데이터포털)
 -->
 <!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#173e34"><title>한국외대 글로벌캠퍼스 지도 · 비공식</title><style>{{CSS}}</style></head><body>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#173e34"><title>{{PAGE_TITLE}}</title>
+<meta name="description" content="한국외대 글로벌캠퍼스(용인) 비공식 지도. 건물 안 식당과 강의실이 몇 층, 어느 입구 쪽에 있는지와 지금 문 연 식당을 휴대폰에서 바로 찾습니다.">
+<link rel="canonical" href="{{MAP_URL}}">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="{{PAGE_TITLE}}">
+<meta property="og:description" content="건물 안 식당·강의실의 층과 입구, 지금 문 연 식당을 찾는 손그림 캠퍼스 지도 (비공식)">
+<meta property="og:url" content="{{MAP_URL}}">
+<meta property="og:image" content="{{MAP_URL}}og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="한국외대 글로벌캠퍼스를 손그림 입체 지도로 그린 모습">
+<meta name="twitter:card" content="summary_large_image">
+<style>{{CSS}}</style></head><body>
 <header><div class="brand"><svg viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="10" fill="#244e40"/><g fill="none" stroke="#f4e8be" stroke-width="1.8" stroke-linejoin="round"><path d="m7 23 9-5 10 4 11-6v12l-11 6-10-4-9 5zM16 18v12m10-8v12"/><path d="M16 12c0-7 12-7 12 0 0 4-6 10-6 10s-6-6-6-10z" fill="#244e40"/><circle cx="22" cy="12" r="2"/></g></svg><div><small>한국외국어대학교</small><strong>캠퍼스 지도 <span class="unofficial">비공식</span></strong></div></div>
 <div class="head-actions"><label class="season-label"><span aria-hidden="true">✳</span><select id="season" aria-label="계절과 행사"></select></label><button id="notesBtn" class="text-btn">지도 노트</button></div></header>
 <main><section id="stage" aria-label="캠퍼스 지도"><canvas id="fig" tabindex="0" aria-label="캠퍼스 입체 지도. 방향키로 회전하고 더하기와 빼기로 확대하거나 축소합니다."></canvas><canvas id="overlay" aria-hidden="true"></canvas>

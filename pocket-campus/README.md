@@ -117,6 +117,8 @@ Windows에서 기존 생성 파일의 접근이 거부되면 가져오기는 새
 
 ## 렌더와 성능 재현
 
+공유 카드의 미리보기는 저장소 루트에서 `node pocket-campus/render.mjs pocket-campus/index.html --og-image`로 재생성한다. 최종 HTML에 내장된 봄 장면에서 모든 건물 외곽과 지붕이 들어오게 구도를 맞춘다. 지도 이름표와 조작 패널을 제외한 그림만 1200×630 JPEG로 저장한다. [공유 카드 그림](og-image.jpg)
+
 저장소 루트에서 실행한다. Node 22 이상과 Chrome 또는 Chromium이 필요하다. 다른 설치 경로는 `$env:CHROME`으로 지정한다. 스킬의 렌더 스크립트를 Windows 파일 URL·오프라인 모드·정확한 뷰포트·실제 표시 프레임 집계에 맞췄다. 격리된 헤드리스 Chrome의 임시 프로필과 TEMP/TMP는 `pocket-campus/work/tmp/`에 생성한다.
 
 ```powershell

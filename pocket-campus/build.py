@@ -22,6 +22,8 @@ from streets import prepare_streets
 from field_edits import apply_edits, building_removals, covered_ids
 from parking import Projection
 
+SITE_URL = "https://oks706.github.io/hufs-campus-map/"
+PAGE_TITLE = "한국외대 글로벌캠퍼스 지도 · 비공식"
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 WORK = HERE / "work"
@@ -397,6 +399,8 @@ def build(skill, override_file=ROOT/"data/campus-overrides.geojson"):
         scripts.append(f'<script type="text/plain" id="{key}">\n{body}\n</script>')
     notice = re.search(r"Required Notice:.*?\n\n", read(HERE/"LICENSE"), re.S).group().strip()
     page = read(HERE/"shell.html").replace("{{CSS}}", read(HERE/"campus.css"))
+    page = page.replace("{{MAP_URL}}", html.escape(SITE_URL.rstrip("/") + "/pocket-campus/"))
+    page = page.replace("{{PAGE_TITLE}}", html.escape(PAGE_TITLE))
     page = page.replace("{{NOTICE}}", html.escape(notice)).replace("{{ENGINE}}", "\n".join(scripts))
     for key, value in (("CAMPUS", data), ("STYLE", {k: v for k, v in city.items() if k != "buildings"})):
         page = page.replace("{{"+key+"}}", json.dumps(value, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/"))

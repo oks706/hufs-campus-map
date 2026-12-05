@@ -7,6 +7,7 @@ Colorfigures and iso-glow, on which the drawing kit is based). https://april-zhu
 */
 // Screenshot a built Pocket City in headless Chrome, to check it without opening a browser.
 //   node render.mjs pocket-city.html --out shots/ [--season winter] [--view iso,bird] [--size 1440x900] [--zoom 3]
+//   node render.mjs pocket-campus/index.html --og-image
 // Writes one PNG per view (and per season if you give several, comma separated) and prints any page errors.
 // Needs Google Chrome or Chromium (set CHROME=/path/to/chrome if it is somewhere unusual). Node 18+ (built-in WebSocket
 // from Node 22; on older Node it falls back to the "ws" package if installed).
@@ -16,13 +17,14 @@ const args = process.argv.slice(2), file = args.find(a => !a.startsWith('--') &&
 const opt = k => { const i = args.indexOf('--' + k); return i >= 0 ? args[i + 1] : null; };
 if (!file) { console.log('usage: node render.mjs page.html --out shots/ [--season id,id] [--view id,id] [--size WxH] [--zoom k] [--at east_m,north_m] [--pitch degrees]'); process.exit(1); }
 const out = opt('out') || 'shots', [W, H] = (opt('size') || '1440x900').split('x').map(Number);
-const seasons = (opt('season') || '').split(',').filter(Boolean), views = (opt('view') || 'iso').split(',');
+const ogImage = args.includes('--og-image');
+const seasons = (opt('season') || '').split(',').filter(Boolean), views = ogImage ? [] : (opt('view') || 'iso').split(',');
 const pitch=opt('pitch')===null?null:Number(opt('pitch'));
 if(pitch!==null && !(pitch>0 && pitch<=90))throw Error('--pitch expects degrees in (0,90]');
 const at=opt('at')?.split(',').map(Number);
 if(at && (at.length!==2 || !at.every(Number.isFinite)))throw Error('--at expects east_m,north_m');
 const zoom = opt('zoom') ? +opt('zoom') : null;
-fs.mkdirSync(out, { recursive: true });
+if (!ogImage) fs.mkdirSync(out, { recursive: true });
 const candidates = [process.env.CHROME, '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/Applications/Chromium.app/Contents/MacOS/Chromium',
   '/usr/bin/google-chrome', '/usr/bin/google-chrome-stable', '/usr/bin/chromium', '/usr/bin/chromium-browser', '/snap/bin/chromium',
   'C:/Program Files/Google/Chrome/Application/chrome.exe'].filter(Boolean);
@@ -138,6 +140,42 @@ if(args.includes('--fps')){
   })()`));
 }
 const shots = [];
+if (ogImage) {
+  // Use the built page's scene painter directly, before the UI and label layers.
+  function springCard() {
+    const width=1200, height=630, yaw=-106, pitch=37, rad=Math.PI/180;
+    const cs=Math.cos(yaw*rad), sn=Math.sin(yaw*rad), sp=Math.sin(pitch*rad), cp=Math.cos(pitch*rad);
+    // Fit both ground and roof vertices in the orthographic camera's horizontal and vertical axes.
+    let left=Infinity, right=-Infinity, top=Infinity, bottom=-Infinity;
+    for(const shape of campus.shapes){
+      for(const part of shape.parts){
+        for(const [x,y] of part.ring){
+          const u=-sn*x+cs*y, v=sp*(cs*x+sn*y);
+          left=Math.min(left,u);right=Math.max(right,u);
+          top=Math.min(top,v-cp*part.h);bottom=Math.max(bottom,v);
+        }
+      }
+    }
+    const scale=Math.min((width-128)/(right-left),(height-92)/(bottom-top));
+    const u=(right+left)/2, v=(top+bottom)/(2*sp);
+    const zoom=scale/(Math.sqrt(1.5)*Math.min(width/302,height/202));
+    const camera={yaw,pitch,zoom,x:cs*v-sn*u,y:sn*v+cs*u,z:0};
+    const paint=new Function(config+engine+'\nstreets.signs=[]; wallText=()=>{}; return renderFrame;')();
+    const {bitmap}=paint({width,height,dpr:2,camera,
+                         time:0,wobble:0,finish:'wash',season:'spring'});
+    const card=document.createElement('canvas');
+    card.width=width;card.height=height;
+    const g=card.getContext('2d');
+    g.fillStyle='#f7f4e9';g.fillRect(0,0,width,height);
+    g.imageSmoothingQuality='high';g.drawImage(bitmap,0,0,width,height);
+    bitmap.close?.();
+    return card.toDataURL('image/jpeg',.90).split(',')[1];
+  }
+  const jpeg=Buffer.from(await ev('('+springCard.toString()+')()'),'base64');
+  if(jpeg.length>300000) throw Error('Preview JPEG exceeds 300 KB');
+  const name=path.join(path.dirname(file),'og-image.jpg');
+  fs.writeFileSync(name,jpeg);shots.push(name);
+}
 for (const s of seasons.length ? seasons : [null]) {
   if (s) { await ev(`$('season').value=${JSON.stringify(s)};$('season').dispatchEvent(new Event('change'))`); await sleep(1500); }
   for (const v of views) {
